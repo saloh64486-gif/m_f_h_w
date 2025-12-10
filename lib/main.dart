@@ -1,94 +1,111 @@
 import 'package:flutter/material.dart';
-
-import 'DetailScreen.dart';
-import 'list.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  runApp(const MyApp());   // ← هنا أصبحت const فقط
+  runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});   // ← إضافة const هنا
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'My List App',
-      home: Listview(),
+      title: "Shared Preferences Demo",
+      home: const HomeScreen(),
     );
   }
 }
 
-class Listview extends StatelessWidget {
-  // العناصر بدون const
-  final list item1 = list('Item 1', 'This is a description for item 1.', Icons.home);
-  final list item2 = list('Item 2', 'This is a description for item 2.', Icons.star);
-  final list item3 = list('Item 3', 'This is a description for item 3.', Icons.settings);
-  final list item4 = list('Item 4', 'This is a description for item 4.', Icons.person);
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  TextEditingController controller = TextEditingController();
+  String savedName = "";
+
+  @override
+  void initState() {
+    super.initState();
+    loadData();
+  }
+
+  /// تحميل البيانات
+  Future<void> loadData() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      savedName = prefs.getString("username") ?? "لا يوجد بيانات محفوظة";
+    });
+  }
+
+  /// حفظ البيانات
+  Future<void> saveData() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString("username", controller.text);
+    loadData();
+  }
+
+  /// حذف البيانات
+  Future<void> deleteData() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove("username");
+    loadData();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('My List'),
+        title: const Text("Shared Preferences"),
         backgroundColor: Colors.blueGrey,
       ),
-      body: ListView(
-        children: [
-          ListTile(
-            leading: Icon(item1.icon),
-            title: Text(item1.title),
-            subtitle: Text(item1.subtitle),
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => DetailScreen(item: item1),
-                ),
-              );
-            },
-          ),
-          ListTile(
-            leading: Icon(item2.icon),
-            title: Text(item2.title),
-            subtitle: Text(item2.subtitle),
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => DetailScreen(item: item2),
-                ),
-              );
-            },
-          ),
-          ListTile(
-            leading: Icon(item3.icon),
-            title: Text(item3.title),
-            subtitle: Text(item3.subtitle),
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => DetailScreen(item: item3),
-                ),
-              );
-            },
-          ),
-          ListTile(
-            leading: Icon(item4.icon),
-            title: Text(item4.title),
-            subtitle: Text(item4.subtitle),
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => DetailScreen(item: item4),
-                ),
-              );
-            },
-          ),
-        ],
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          children: [
+            TextField(
+              controller: controller,
+              decoration: const InputDecoration(
+                labelText: "أدخل اسمك",
+                border: OutlineInputBorder(),
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            ElevatedButton(
+              onPressed: saveData,
+              child: const Text("حفظ"),
+            ),
+
+            const SizedBox(height: 10),
+
+            ElevatedButton(
+              onPressed: deleteData,
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+              child: const Text("حذف البيانات"),
+            ),
+
+            const SizedBox(height: 30),
+
+            Text(
+              "الاسم المحفوظ:",
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+
+            const SizedBox(height: 10),
+
+            Text(
+              savedName,
+              style: const TextStyle(fontSize: 20),
+            ),
+          ],
+        ),
       ),
     );
   }
