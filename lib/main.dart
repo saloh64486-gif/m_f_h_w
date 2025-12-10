@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'page_2.dart';
 
 void main() {
   runApp(const MyApp());
@@ -7,149 +8,89 @@ void main() {
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
+      title: 'Text Transfer App',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        primarySwatch: Colors.blue,
       ),
-      home: const MyHomePage(title: 'مسبحة'),
+      home: const HomeScreen(),
     );
   }
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
 
   @override
-  State<MyHomePage> createState() => _MyHomePageState();
+  State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter1 = 0;
-  int _counter2 = 0;
-  int _counter3= 0;
+class _HomeScreenState extends State<HomeScreen> {
+  final TextEditingController _controller1 = TextEditingController();
+  final TextEditingController _controller2 = TextEditingController();
 
-  void _incrementCounter() {
+  void _copyText() {
     setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter1++;
-      _counter2++;
-      _counter3++;
+      _controller2.text = _controller1.text;
     });
   }
-  void _resetCounter() {
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter1=0;
-      _counter2=0;
-      _counter3=0;
-    });
+
+  @override
+  void dispose() {
+    _controller1.dispose();
+    _controller2.dispose();
+    super.dispose();
+  }
+
+  void _navigateToPage2(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => Page2(
+          receivedText: _controller1.text,
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
     return Scaffold(
-        appBar: AppBar(
-          // TRY THIS: Try changing the color here to a specific color (to
-          // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-          // change color while the other colors stay the same.
-          backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-          // Here we take the value from the MyHomePage object that was created by
-          // the App.build method, and use it to set our appbar title.
-          title: Center(child: Text(widget.title),),
-        ),
-        body: Center(
-          // Center is a layout widget. It takes a single child and positions it
-          // in the middle of the parent.
-          child: Column(
-
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              const Text('سبحان الله'),
-              Text(
-                '$_counter1',
-                style: Theme.of(context).textTheme.headlineMedium,
-              ),
-              const Text('الحمد لله'),
-              Text(
-                '$_counter2',
-                style: Theme.of(context).textTheme.headlineMedium,
-              ),
-              const Text('الله أكبر'),
-              Text(
-                '$_counter3',
-                style: Theme.of(context).textTheme.headlineMedium,
-              ),
-            ],
-          ),
-        ),
-
-        floatingActionButton: Row(
-          children: [
-
-            SizedBox(width: 30),
-            SizedBox(width: 30),
-            //s
-            FloatingActionButton(
-              onPressed: _incrementCounter,
-              tooltip: 'Increment',
-              child: const Icon(Icons.add),
+      appBar: AppBar(title: const Text('الصفحة الرئيسية')),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          children: <Widget>[
+            TextField(
+              controller: _controller1,
+              decoration: const InputDecoration(labelText: 'النص الأصلي'),
             ),
-            SizedBox(width: 10),
-            FloatingActionButton(
-              backgroundColor: Colors.red,
-              onPressed: _resetCounter,
-              tooltip: 'Increment',
-              child: const Icon(Icons.refresh,color: Colors.white),
+            const SizedBox(height: 20),
+            TextField(
+              controller: _controller2,
+              decoration: const InputDecoration(labelText: 'النص المنسوخ'),
+              readOnly: true,
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: _copyText,
+              child: const Text('نسخ النص'),
             ),
 
+            const SizedBox(height: 30),
+            ElevatedButton(
+              onPressed: () => _navigateToPage2(context),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.green,
+              ),
+              child: const Text('انتقال الى الصفحة الثانية'),
+            ),
           ],
-        )
-
-      // This trailing comma makes auto-formatting nicer for build methods.
+        ),
+      ),
     );
   }
 }
