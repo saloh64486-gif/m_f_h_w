@@ -1,95 +1,94 @@
 import 'package:flutter/material.dart';
-import 'page_2.dart';
+
+import 'DetailScreen.dart';
+import 'list.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(const MyApp());   // ← هنا أصبحت const فقط
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({super.key});   // ← إضافة const هنا
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Text Transfer App',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-      ),
-      home: const HomeScreen(),
+      title: 'My List App',
+      home: Listview(),
     );
   }
 }
 
-class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
-
-  @override
-  State<HomeScreen> createState() => _HomeScreenState();
-}
-
-class _HomeScreenState extends State<HomeScreen> {
-  final TextEditingController _controller1 = TextEditingController();
-  final TextEditingController _controller2 = TextEditingController();
-
-  void _copyText() {
-    setState(() {
-      _controller2.text = _controller1.text;
-    });
-  }
-
-  @override
-  void dispose() {
-    _controller1.dispose();
-    _controller2.dispose();
-    super.dispose();
-  }
-
-  void _navigateToPage2(BuildContext context) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => Page2(
-          receivedText: _controller1.text,
-        ),
-      ),
-    );
-  }
+class Listview extends StatelessWidget {
+  // العناصر بدون const
+  final list item1 = list('Item 1', 'This is a description for item 1.', Icons.home);
+  final list item2 = list('Item 2', 'This is a description for item 2.', Icons.star);
+  final list item3 = list('Item 3', 'This is a description for item 3.', Icons.settings);
+  final list item4 = list('Item 4', 'This is a description for item 4.', Icons.person);
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('الصفحة الرئيسية')),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          children: <Widget>[
-            TextField(
-              controller: _controller1,
-              decoration: const InputDecoration(labelText: 'النص الأصلي'),
-            ),
-            const SizedBox(height: 20),
-            TextField(
-              controller: _controller2,
-              decoration: const InputDecoration(labelText: 'النص المنسوخ'),
-              readOnly: true,
-            ),
-            const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: _copyText,
-              child: const Text('نسخ النص'),
-            ),
-
-            const SizedBox(height: 30),
-            ElevatedButton(
-              onPressed: () => _navigateToPage2(context),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.green,
-              ),
-              child: const Text('انتقال الى الصفحة الثانية'),
-            ),
-          ],
-        ),
+      appBar: AppBar(
+        title: Text('My List'),
+        backgroundColor: Colors.blueGrey,
+      ),
+      body: ListView(
+        children: [
+          ListTile(
+            leading: Icon(item1.icon),
+            title: Text(item1.title),
+            subtitle: Text(item1.subtitle),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => DetailScreen(item: item1),
+                ),
+              );
+            },
+          ),
+          ListTile(
+            leading: Icon(item2.icon),
+            title: Text(item2.title),
+            subtitle: Text(item2.subtitle),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => DetailScreen(item: item2),
+                ),
+              );
+            },
+          ),
+          ListTile(
+            leading: Icon(item3.icon),
+            title: Text(item3.title),
+            subtitle: Text(item3.subtitle),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => DetailScreen(item: item3),
+                ),
+              );
+            },
+          ),
+          ListTile(
+            leading: Icon(item4.icon),
+            title: Text(item4.title),
+            subtitle: Text(item4.subtitle),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => DetailScreen(item: item4),
+                ),
+              );
+            },
+          ),
+        ],
       ),
     );
   }
