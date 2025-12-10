@@ -1,5 +1,6 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:path_provider/path_provider.dart';
 
 void main() {
   runApp(const MyApp());
@@ -12,56 +13,77 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: "Shared Preferences Demo",
-      home: const HomeScreen(),
+      title: "File Handling",
+      home: const FileScreen(),
     );
   }
 }
 
-class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+class FileScreen extends StatefulWidget {
+  const FileScreen({super.key});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  State<FileScreen> createState() => _FileScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _FileScreenState extends State<FileScreen> {
   TextEditingController controller = TextEditingController();
-  String savedName = "";
+  String fileContent = "";
+  late File myFile;
 
   @override
   void initState() {
     super.initState();
-    loadData();
+    initFile();
   }
 
-  /// تحميل البيانات
-  Future<void> loadData() async {
-    final prefs = await SharedPreferences.getInstance();
+  // الحصول على المسار وإنشاء ملف
+  Future<void> initFile() async {
+    Directory dir = await getApplicationDocumentsDirectory();
+    myFile = File("${dir.path}/mydata.txt");
+  }
+
+  // كتابة في الملف
+  Future<void> writeFile() async {
+    await myFile.writeAsString(controller.text);
     setState(() {
-      savedName = prefs.getString("username") ?? "لا يوجد بيانات محفوظة";
+      fileContent = controller.text;
     });
   }
 
-  /// حفظ البيانات
-  Future<void> saveData() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString("username", controller.text);
-    loadData();
+  // قراءة الملف
+  Future<void> readFile() async {
+    if (await myFile.exists()) {
+      String content = await myFile.readAsString();
+      setState(() {
+        fileContent = content;
+      });
+    } else {
+      setState(() {
+        fileContent = "⚠ الملف غير موجود!";
+      });
+    }
   }
 
-  /// حذف البيانات
-  Future<void> deleteData() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove("username");
-    loadData();
+  // حذف الملف
+  Future<void> deleteFile() async {
+    if (await myFile.exists()) {
+      await myFile.delete();
+      setState(() {
+        fileContent = "✔️ تم حذف الملف.";
+      });
+    } else {
+      setState(() {
+        fileContent = "⚠ لا يوجد ملف لحذفه.";
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Shared Preferences"),
+        title: const Text("التعامل مع الملفات"),
         backgroundColor: Colors.blueGrey,
       ),
       body: Padding(
@@ -71,37 +93,36 @@ class _HomeScreenState extends State<HomeScreen> {
             TextField(
               controller: controller,
               decoration: const InputDecoration(
-                labelText: "أدخل اسمك",
+                labelText: "اكتب نص ليتم حفظه في ملف",
                 border: OutlineInputBorder(),
               ),
             ),
-
             const SizedBox(height: 20),
 
-            ElevatedButton(
-              onPressed: saveData,
-              child: const Text("حفظ"),
-            ),
-
-            const SizedBox(height: 10),
-
-            ElevatedButton(
-              onPressed: deleteData,
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-              child: const Text("حذف البيانات"),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                ElevatedButton(onPressed: writeFile, child: const Text("حفظ")),
+                ElevatedButton(onPressed: readFile, child: const Text("قراءة")),
+                ElevatedButton(
+                  onPressed: deleteFile,
+                  style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+                  child: const Text("حذف"),
+                ),
+              ],
             ),
 
             const SizedBox(height: 30),
 
-            Text(
-              "الاسم المحفوظ:",
+            const Text(
+              "محتوى الملف:",
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
 
             const SizedBox(height: 10),
 
             Text(
-              savedName,
+              fileContent,
               style: const TextStyle(fontSize: 20),
             ),
           ],
